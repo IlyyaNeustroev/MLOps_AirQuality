@@ -1,0 +1,255 @@
+== Physical Plan ==
+AdaptiveSparkPlan (40)
++- Project (39)
+   +- Window (38)
+      +- Sort (37)
+         +- Exchange (36)
+            +- Project (35)
+               +- Project (34)
+                  +- Project (33)
+                     +- BroadcastHashJoin Inner BuildRight (32)
+                        :- Project (28)
+                        :  +- BroadcastHashJoin LeftOuter BuildRight (27)
+                        :     :- Project (23)
+                        :     :  +- HashAggregate (22)
+                        :     :     +- Exchange (21)
+                        :     :        +- HashAggregate (20)
+                        :     :           +- Project (19)
+                        :     :              +- Filter (18)
+                        :     :                 +- InMemoryTableScan (1)
+                        :     :                       +- InMemoryRelation (2)
+                        :     :                             +- AdaptiveSparkPlan (17)
+                                                               +- == Final Plan ==
+                                                                  SortAggregate (10)
+                                                                  +- * Sort (9)
+                                                                     +- ShuffleQueryStage (8), Statistics(sizeInBytes=13.9 GiB, rowCount=1.04E+8)
+                                                                        +- Exchange (7)
+                                                                           +- SortAggregate (6)
+                                                                              +- * Sort (5)
+                                                                                 +- * Filter (4)
+                                                                                    +- Scan csv  (3)
+                                                               +- == Initial Plan ==
+                                                                  SortAggregate (16)
+                                                                  +- Sort (15)
+                                                                     +- Exchange (14)
+                                                                        +- SortAggregate (13)
+                                                                           +- Sort (12)
+                                                                              +- Filter (11)
+                                                                                 +- Scan csv  (3)
+                        :     +- BroadcastExchange (26)
+                        :        +- Filter (25)
+                        :           +- Scan csv  (24)
+                        +- BroadcastExchange (31)
+                           +- Filter (30)
+                              +- Scan csv  (29)
+
+
+(1) InMemoryTableScan
+Output [5]: [energy_kwh#6, iaq_class#7, mall_id#1, sensor_type#4, ts#0]
+Arguments: [energy_kwh#6, iaq_class#7, mall_id#1, sensor_type#4, ts#0], [isnotnull(mall_id#1)]
+
+(2) InMemoryRelation
+Arguments: [ts#0, mall_id#1, sensor_id#2, zone#3, sensor_type#4, power_kw#5, energy_kwh#6, iaq_class#7, ym#30, mall_p#40], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@5ca62320,StorageLevel(disk, 1 replicas),AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   SortAggregate(key=[mall_id#1, sensor_id#2, ts#0], functions=[first(zone#3, false), first(sensor_type#4, false), first(power_kw#5, false), first(energy_kwh#6, false), first(iaq_class#7, false)], output=[ts#0, mall_id#1, sensor_id#2, zone#52, sensor_type#54, power_kw#56, energy_kwh#58, iaq_class#60, ym#30, mall_p#40])
+   +- *(2) Sort [mall_id#1 ASC NULLS FIRST, sensor_id#2 ASC NULLS FIRST, ts#0 ASC NULLS FIRST], false, 0
+      +- ShuffleQueryStage 0
+         +- Exchange hashpartitioning(mall_id#1, sensor_id#2, ts#0, 120), ENSURE_REQUIREMENTS, [plan_id=88]
+            +- SortAggregate(key=[mall_id#1, sensor_id#2, ts#0], functions=[partial_first(zone#3, false), partial_first(sensor_type#4, false), partial_first(power_kw#5, false), partial_first(energy_kwh#6, false), partial_first(iaq_class#7, false)], output=[mall_id#1, sensor_id#2, ts#0, first#71, valueSet#72, first#73, valueSet#74, first#75, valueSet#76, first#77, valueSet#78, first#79, valueSet#80])
+               +- *(1) Sort [mall_id#1 ASC NULLS FIRST, sensor_id#2 ASC NULLS FIRST, ts#0 ASC NULLS FIRST], false, 0
+                  +- *(1) Filter ((isnotnull(power_kw#5) AND (power_kw#5 >= 0.0)) AND (power_kw#5 <= 500.0))
+                     +- FileScan csv [ts#0,mall_id#1,sensor_id#2,zone#3,sensor_type#4,power_kw#5,energy_kwh#6,iaq_class#7] Batched: false, DataFilters: [isnotnull(power_kw#5), (power_kw#5 >= 0.0), (power_kw#5 <= 500.0)], Format: CSV, Location: InMemoryFileIndex(3650 paths)[s3a://raw/sensors/mall_id=M01/date=2025-01-01.csv.gz, s3a://raw/sen..., PartitionFilters: [], PushedFilters: [IsNotNull(power_kw), GreaterThanOrEqual(power_kw,0.0), LessThanOrEqual(power_kw,500.0)], ReadSchema: struct<ts:timestamp,mall_id:string,sensor_id:smallint,zone:string,sensor_type:string,power_kw:flo...
++- == Initial Plan ==
+   SortAggregate(key=[mall_id#1, sensor_id#2, ts#0], functions=[first(zone#3, false), first(sensor_type#4, false), first(power_kw#5, false), first(energy_kwh#6, false), first(iaq_class#7, false)], output=[ts#0, mall_id#1, sensor_id#2, zone#52, sensor_type#54, power_kw#56, energy_kwh#58, iaq_class#60, ym#30, mall_p#40])
+   +- Sort [mall_id#1 ASC NULLS FIRST, sensor_id#2 ASC NULLS FIRST, ts#0 ASC NULLS FIRST], false, 0
+      +- Exchange hashpartitioning(mall_id#1, sensor_id#2, ts#0, 120), ENSURE_REQUIREMENTS, [plan_id=50]
+         +- SortAggregate(key=[mall_id#1, sensor_id#2, ts#0], functions=[partial_first(zone#3, false), partial_first(sensor_type#4, false), partial_first(power_kw#5, false), partial_first(energy_kwh#6, false), partial_first(iaq_class#7, false)], output=[mall_id#1, sensor_id#2, ts#0, first#71, valueSet#72, first#73, valueSet#74, first#75, valueSet#76, first#77, valueSet#78, first#79, valueSet#80])
+            +- Sort [mall_id#1 ASC NULLS FIRST, sensor_id#2 ASC NULLS FIRST, ts#0 ASC NULLS FIRST], false, 0
+               +- Filter ((isnotnull(power_kw#5) AND (power_kw#5 >= 0.0)) AND (power_kw#5 <= 500.0))
+                  +- FileScan csv [ts#0,mall_id#1,sensor_id#2,zone#3,sensor_type#4,power_kw#5,energy_kwh#6,iaq_class#7] Batched: false, DataFilters: [isnotnull(power_kw#5), (power_kw#5 >= 0.0), (power_kw#5 <= 500.0)], Format: CSV, Location: InMemoryFileIndex(3650 paths)[s3a://raw/sensors/mall_id=M01/date=2025-01-01.csv.gz, s3a://raw/sen..., PartitionFilters: [], PushedFilters: [IsNotNull(power_kw), GreaterThanOrEqual(power_kw,0.0), LessThanOrEqual(power_kw,500.0)], ReadSchema: struct<ts:timestamp,mall_id:string,sensor_id:smallint,zone:string,sensor_type:string,power_kw:flo...
+,None)
+
+(3) Scan csv 
+Output [8]: [ts#0, mall_id#1, sensor_id#2, zone#3, sensor_type#4, power_kw#5, energy_kwh#6, iaq_class#7]
+Batched: false
+Location: InMemoryFileIndex [s3a://raw/sensors/mall_id=M01/date=2025-01-01.csv.gz, ... 3649 entries]
+PushedFilters: [IsNotNull(power_kw), GreaterThanOrEqual(power_kw,0.0), LessThanOrEqual(power_kw,500.0)]
+ReadSchema: struct<ts:timestamp,mall_id:string,sensor_id:smallint,zone:string,sensor_type:string,power_kw:float,energy_kwh:float,iaq_class:tinyint>
+
+(4) Filter [codegen id : 1]
+Input [8]: [ts#0, mall_id#1, sensor_id#2, zone#3, sensor_type#4, power_kw#5, energy_kwh#6, iaq_class#7]
+Condition : ((isnotnull(power_kw#5) AND (power_kw#5 >= 0.0)) AND (power_kw#5 <= 500.0))
+
+(5) Sort [codegen id : 1]
+Input [8]: [ts#0, mall_id#1, sensor_id#2, zone#3, sensor_type#4, power_kw#5, energy_kwh#6, iaq_class#7]
+Arguments: [mall_id#1 ASC NULLS FIRST, sensor_id#2 ASC NULLS FIRST, ts#0 ASC NULLS FIRST], false, 0
+
+(6) SortAggregate
+Input [8]: [ts#0, mall_id#1, sensor_id#2, zone#3, sensor_type#4, power_kw#5, energy_kwh#6, iaq_class#7]
+Keys [3]: [mall_id#1, sensor_id#2, ts#0]
+Functions [5]: [partial_first(zone#3, false), partial_first(sensor_type#4, false), partial_first(power_kw#5, false), partial_first(energy_kwh#6, false), partial_first(iaq_class#7, false)]
+Aggregate Attributes [10]: [first#61, valueSet#62, first#63, valueSet#64, first#65, valueSet#66, first#67, valueSet#68, first#69, valueSet#70]
+Results [13]: [mall_id#1, sensor_id#2, ts#0, first#71, valueSet#72, first#73, valueSet#74, first#75, valueSet#76, first#77, valueSet#78, first#79, valueSet#80]
+
+(7) Exchange
+Input [13]: [mall_id#1, sensor_id#2, ts#0, first#71, valueSet#72, first#73, valueSet#74, first#75, valueSet#76, first#77, valueSet#78, first#79, valueSet#80]
+Arguments: hashpartitioning(mall_id#1, sensor_id#2, ts#0, 120), ENSURE_REQUIREMENTS, [plan_id=88]
+
+(8) ShuffleQueryStage
+Output [13]: [mall_id#1, sensor_id#2, ts#0, first#71, valueSet#72, first#73, valueSet#74, first#75, valueSet#76, first#77, valueSet#78, first#79, valueSet#80]
+Arguments: 0
+
+(9) Sort [codegen id : 2]
+Input [13]: [mall_id#1, sensor_id#2, ts#0, first#71, valueSet#72, first#73, valueSet#74, first#75, valueSet#76, first#77, valueSet#78, first#79, valueSet#80]
+Arguments: [mall_id#1 ASC NULLS FIRST, sensor_id#2 ASC NULLS FIRST, ts#0 ASC NULLS FIRST], false, 0
+
+(10) SortAggregate
+Input [13]: [mall_id#1, sensor_id#2, ts#0, first#71, valueSet#72, first#73, valueSet#74, first#75, valueSet#76, first#77, valueSet#78, first#79, valueSet#80]
+Keys [3]: [mall_id#1, sensor_id#2, ts#0]
+Functions [5]: [first(zone#3, false), first(sensor_type#4, false), first(power_kw#5, false), first(energy_kwh#6, false), first(iaq_class#7, false)]
+Aggregate Attributes [5]: [first(zone#3)()#51, first(sensor_type#4)()#53, first(power_kw#5)()#55, first(energy_kwh#6)()#57, first(iaq_class#7)()#59]
+Results [10]: [ts#0, mall_id#1, sensor_id#2, first(zone#3)()#51 AS zone#52, first(sensor_type#4)()#53 AS sensor_type#54, first(power_kw#5)()#55 AS power_kw#56, first(energy_kwh#6)()#57 AS energy_kwh#58, first(iaq_class#7)()#59 AS iaq_class#60, date_format(ts#0, yyyyMM, Some(UTC)) AS ym#30, mall_id#1 AS mall_p#40]
+
+(11) Filter
+Input [8]: [ts#0, mall_id#1, sensor_id#2, zone#3, sensor_type#4, power_kw#5, energy_kwh#6, iaq_class#7]
+Condition : ((isnotnull(power_kw#5) AND (power_kw#5 >= 0.0)) AND (power_kw#5 <= 500.0))
+
+(12) Sort
+Input [8]: [ts#0, mall_id#1, sensor_id#2, zone#3, sensor_type#4, power_kw#5, energy_kwh#6, iaq_class#7]
+Arguments: [mall_id#1 ASC NULLS FIRST, sensor_id#2 ASC NULLS FIRST, ts#0 ASC NULLS FIRST], false, 0
+
+(13) SortAggregate
+Input [8]: [ts#0, mall_id#1, sensor_id#2, zone#3, sensor_type#4, power_kw#5, energy_kwh#6, iaq_class#7]
+Keys [3]: [mall_id#1, sensor_id#2, ts#0]
+Functions [5]: [partial_first(zone#3, false), partial_first(sensor_type#4, false), partial_first(power_kw#5, false), partial_first(energy_kwh#6, false), partial_first(iaq_class#7, false)]
+Aggregate Attributes [10]: [first#61, valueSet#62, first#63, valueSet#64, first#65, valueSet#66, first#67, valueSet#68, first#69, valueSet#70]
+Results [13]: [mall_id#1, sensor_id#2, ts#0, first#71, valueSet#72, first#73, valueSet#74, first#75, valueSet#76, first#77, valueSet#78, first#79, valueSet#80]
+
+(14) Exchange
+Input [13]: [mall_id#1, sensor_id#2, ts#0, first#71, valueSet#72, first#73, valueSet#74, first#75, valueSet#76, first#77, valueSet#78, first#79, valueSet#80]
+Arguments: hashpartitioning(mall_id#1, sensor_id#2, ts#0, 120), ENSURE_REQUIREMENTS, [plan_id=50]
+
+(15) Sort
+Input [13]: [mall_id#1, sensor_id#2, ts#0, first#71, valueSet#72, first#73, valueSet#74, first#75, valueSet#76, first#77, valueSet#78, first#79, valueSet#80]
+Arguments: [mall_id#1 ASC NULLS FIRST, sensor_id#2 ASC NULLS FIRST, ts#0 ASC NULLS FIRST], false, 0
+
+(16) SortAggregate
+Input [13]: [mall_id#1, sensor_id#2, ts#0, first#71, valueSet#72, first#73, valueSet#74, first#75, valueSet#76, first#77, valueSet#78, first#79, valueSet#80]
+Keys [3]: [mall_id#1, sensor_id#2, ts#0]
+Functions [5]: [first(zone#3, false), first(sensor_type#4, false), first(power_kw#5, false), first(energy_kwh#6, false), first(iaq_class#7, false)]
+Aggregate Attributes [5]: [first(zone#3)()#51, first(sensor_type#4)()#53, first(power_kw#5)()#55, first(energy_kwh#6)()#57, first(iaq_class#7)()#59]
+Results [10]: [ts#0, mall_id#1, sensor_id#2, first(zone#3)()#51 AS zone#52, first(sensor_type#4)()#53 AS sensor_type#54, first(power_kw#5)()#55 AS power_kw#56, first(energy_kwh#6)()#57 AS energy_kwh#58, first(iaq_class#7)()#59 AS iaq_class#60, date_format(ts#0, yyyyMM, Some(UTC)) AS ym#30, mall_id#1 AS mall_p#40]
+
+(17) AdaptiveSparkPlan
+Output [10]: [ts#0, mall_id#1, sensor_id#2, zone#52, sensor_type#54, power_kw#56, energy_kwh#58, iaq_class#60, ym#30, mall_p#40]
+Arguments: isFinalPlan=true
+
+(18) Filter
+Input [5]: [energy_kwh#6, iaq_class#7, mall_id#1, sensor_type#4, ts#0]
+Condition : isnotnull(mall_id#1)
+
+(19) Project
+Output [5]: [mall_id#1, sensor_type#4, energy_kwh#6, iaq_class#7, date_trunc(hour, ts#0, Some(UTC)) AS _groupingexpression#1184]
+Input [5]: [energy_kwh#6, iaq_class#7, mall_id#1, sensor_type#4, ts#0]
+
+(20) HashAggregate
+Input [5]: [mall_id#1, sensor_type#4, energy_kwh#6, iaq_class#7, _groupingexpression#1184]
+Keys [2]: [mall_id#1, _groupingexpression#1184]
+Functions [9]: [partial_sum(energy_kwh#6), partial_count(1), partial_avg(iaq_class#7), partial_sum(CASE WHEN (sensor_type#4 = ventilation) THEN energy_kwh#6 END), partial_sum(CASE WHEN (sensor_type#4 = lighting) THEN energy_kwh#6 END), partial_sum(CASE WHEN (sensor_type#4 = hvac) THEN energy_kwh#6 END), partial_sum(CASE WHEN (sensor_type#4 = refrigeration) THEN energy_kwh#6 END), partial_sum(CASE WHEN (sensor_type#4 = elevator) THEN energy_kwh#6 END), partial_sum(CASE WHEN (sensor_type#4 = other) THEN energy_kwh#6 END)]
+Aggregate Attributes [10]: [sum#1235, count#1236L, sum#1237, count#1238L, sum#1239, sum#1240, sum#1241, sum#1242, sum#1243, sum#1244]
+Results [12]: [mall_id#1, _groupingexpression#1184, sum#1245, count#1246L, sum#1247, count#1248L, sum#1249, sum#1250, sum#1251, sum#1252, sum#1253, sum#1254]
+
+(21) Exchange
+Input [12]: [mall_id#1, _groupingexpression#1184, sum#1245, count#1246L, sum#1247, count#1248L, sum#1249, sum#1250, sum#1251, sum#1252, sum#1253, sum#1254]
+Arguments: hashpartitioning(mall_id#1, _groupingexpression#1184, 120), ENSURE_REQUIREMENTS, [plan_id=283]
+
+(22) HashAggregate
+Input [12]: [mall_id#1, _groupingexpression#1184, sum#1245, count#1246L, sum#1247, count#1248L, sum#1249, sum#1250, sum#1251, sum#1252, sum#1253, sum#1254]
+Keys [2]: [mall_id#1, _groupingexpression#1184]
+Functions [9]: [sum(energy_kwh#6), count(1), avg(iaq_class#7), sum(CASE WHEN (sensor_type#4 = ventilation) THEN energy_kwh#6 END), sum(CASE WHEN (sensor_type#4 = lighting) THEN energy_kwh#6 END), sum(CASE WHEN (sensor_type#4 = hvac) THEN energy_kwh#6 END), sum(CASE WHEN (sensor_type#4 = refrigeration) THEN energy_kwh#6 END), sum(CASE WHEN (sensor_type#4 = elevator) THEN energy_kwh#6 END), sum(CASE WHEN (sensor_type#4 = other) THEN energy_kwh#6 END)]
+Aggregate Attributes [9]: [sum(energy_kwh#6)#676, count(1)#678L, avg(iaq_class#7)#680, sum(CASE WHEN (sensor_type#4 = ventilation) THEN energy_kwh#6 END)#682, sum(CASE WHEN (sensor_type#4 = lighting) THEN energy_kwh#6 END)#684, sum(CASE WHEN (sensor_type#4 = hvac) THEN energy_kwh#6 END)#686, sum(CASE WHEN (sensor_type#4 = refrigeration) THEN energy_kwh#6 END)#688, sum(CASE WHEN (sensor_type#4 = elevator) THEN energy_kwh#6 END)#690, sum(CASE WHEN (sensor_type#4 = other) THEN energy_kwh#6 END)#692]
+Results [11]: [mall_id#1, _groupingexpression#1184 AS ts_hour#694, sum(energy_kwh#6)#676 AS energy_kwh#677, count(1)#678L AS n_readings#679L, avg(iaq_class#7)#680 AS avg_iaq#681, sum(CASE WHEN (sensor_type#4 = ventilation) THEN energy_kwh#6 END)#682 AS e_ventilation#683, sum(CASE WHEN (sensor_type#4 = lighting) THEN energy_kwh#6 END)#684 AS e_lighting#685, sum(CASE WHEN (sensor_type#4 = hvac) THEN energy_kwh#6 END)#686 AS e_hvac#687, sum(CASE WHEN (sensor_type#4 = refrigeration) THEN energy_kwh#6 END)#688 AS e_refrigeration#689, sum(CASE WHEN (sensor_type#4 = elevator) THEN energy_kwh#6 END)#690 AS e_elevator#691, sum(CASE WHEN (sensor_type#4 = other) THEN energy_kwh#6 END)#692 AS e_other#693]
+
+(23) Project
+Output [11]: [mall_id#1, ts_hour#694, n_readings#679L, avg_iaq#681, (e_ventilation#683 * (1200.0 / cast(n_readings#679L as double))) AS e_ventilation#729, (e_lighting#685 * (1200.0 / cast(n_readings#679L as double))) AS e_lighting#742, (e_hvac#687 * (1200.0 / cast(n_readings#679L as double))) AS e_hvac#755, (e_refrigeration#689 * (1200.0 / cast(n_readings#679L as double))) AS e_refrigeration#768, (e_elevator#691 * (1200.0 / cast(n_readings#679L as double))) AS e_elevator#781, (e_other#693 * (1200.0 / cast(n_readings#679L as double))) AS e_other#794, (energy_kwh#677 * (1200.0 / cast(n_readings#679L as double))) AS energy_kwh_adj#716]
+Input [11]: [mall_id#1, ts_hour#694, energy_kwh#677, n_readings#679L, avg_iaq#681, e_ventilation#683, e_lighting#685, e_hvac#687, e_refrigeration#689, e_elevator#691, e_other#693]
+
+(24) Scan csv 
+Output [7]: [mall_id#807, ts_hour#808, temp_c#809, humidity#810, precip_mm#811, wind_ms#812, cloud_pct#813]
+Batched: false
+Location: InMemoryFileIndex [s3a://raw/weather/weather.csv]
+PushedFilters: [IsNotNull(mall_id), IsNotNull(ts_hour)]
+ReadSchema: struct<mall_id:string,ts_hour:timestamp,temp_c:double,humidity:double,precip_mm:double,wind_ms:double,cloud_pct:double>
+
+(25) Filter
+Input [7]: [mall_id#807, ts_hour#808, temp_c#809, humidity#810, precip_mm#811, wind_ms#812, cloud_pct#813]
+Condition : (isnotnull(mall_id#807) AND isnotnull(ts_hour#808))
+
+(26) BroadcastExchange
+Input [7]: [mall_id#807, ts_hour#808, temp_c#809, humidity#810, precip_mm#811, wind_ms#812, cloud_pct#813]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false], input[1, timestamp, false]),false), [plan_id=287]
+
+(27) BroadcastHashJoin
+Left keys [2]: [mall_id#1, ts_hour#694]
+Right keys [2]: [mall_id#807, ts_hour#808]
+Join type: LeftOuter
+Join condition: None
+
+(28) Project
+Output [16]: [mall_id#1, ts_hour#694, n_readings#679L, avg_iaq#681, e_ventilation#729, e_lighting#742, e_hvac#755, e_refrigeration#768, e_elevator#781, e_other#794, energy_kwh_adj#716, temp_c#809, humidity#810, precip_mm#811, wind_ms#812, cloud_pct#813]
+Input [18]: [mall_id#1, ts_hour#694, n_readings#679L, avg_iaq#681, e_ventilation#729, e_lighting#742, e_hvac#755, e_refrigeration#768, e_elevator#781, e_other#794, energy_kwh_adj#716, mall_id#807, ts_hour#808, temp_c#809, humidity#810, precip_mm#811, wind_ms#812, cloud_pct#813]
+
+(29) Scan csv 
+Output [4]: [mall_id#823, city#824, utc_offset#827, area_factor#828]
+Batched: false
+Location: InMemoryFileIndex [s3a://raw/dimensions/malls.csv]
+PushedFilters: [IsNotNull(mall_id)]
+ReadSchema: struct<mall_id:string,city:string,utc_offset:int,area_factor:double>
+
+(30) Filter
+Input [4]: [mall_id#823, city#824, utc_offset#827, area_factor#828]
+Condition : isnotnull(mall_id#823)
+
+(31) BroadcastExchange
+Input [4]: [mall_id#823, city#824, utc_offset#827, area_factor#828]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=291]
+
+(32) BroadcastHashJoin
+Left keys [1]: [mall_id#1]
+Right keys [1]: [mall_id#823]
+Join type: Inner
+Join condition: None
+
+(33) Project
+Output [19]: [mall_id#1, ts_hour#694, n_readings#679L, avg_iaq#681, e_ventilation#729, e_lighting#742, e_hvac#755, e_refrigeration#768, e_elevator#781, e_other#794, energy_kwh_adj#716, temp_c#809, humidity#810, precip_mm#811, wind_ms#812, cloud_pct#813, city#824, area_factor#828, cast((cast(ts_hour#694 as bigint) + cast((utc_offset#827 * 3600) as bigint)) as timestamp) AS local_ts#885]
+Input [20]: [mall_id#1, ts_hour#694, n_readings#679L, avg_iaq#681, e_ventilation#729, e_lighting#742, e_hvac#755, e_refrigeration#768, e_elevator#781, e_other#794, energy_kwh_adj#716, temp_c#809, humidity#810, precip_mm#811, wind_ms#812, cloud_pct#813, mall_id#823, city#824, utc_offset#827, area_factor#828]
+
+(34) Project
+Output [22]: [mall_id#1, ts_hour#694, n_readings#679L, avg_iaq#681, e_ventilation#729, e_lighting#742, e_hvac#755, e_refrigeration#768, e_elevator#781, e_other#794, energy_kwh_adj#716, temp_c#809, humidity#810, precip_mm#811, wind_ms#812, cloud_pct#813, city#824, area_factor#828, local_ts#885, hour(local_ts#885, Some(UTC)) AS local_hour#907, dayofweek(cast(local_ts#885 as date)) AS dow#930, month(cast(local_ts#885 as date)) AS month#954]
+Input [19]: [mall_id#1, ts_hour#694, n_readings#679L, avg_iaq#681, e_ventilation#729, e_lighting#742, e_hvac#755, e_refrigeration#768, e_elevator#781, e_other#794, energy_kwh_adj#716, temp_c#809, humidity#810, precip_mm#811, wind_ms#812, cloud_pct#813, city#824, area_factor#828, local_ts#885]
+
+(35) Project
+Output [23]: [mall_id#1, ts_hour#694, n_readings#679L, avg_iaq#681, e_ventilation#729, e_lighting#742, e_hvac#755, e_refrigeration#768, e_elevator#781, e_other#794, energy_kwh_adj#716, temp_c#809, humidity#810, precip_mm#811, wind_ms#812, cloud_pct#813, city#824, area_factor#828, local_hour#907, dow#930, month#954, cast(dow#930 IN (1,7) as int) AS is_weekend#979, cast(date_format(local_ts#885, MM-dd, Some(UTC)) INSET 01-01, 01-02, 01-03, 01-04, 01-05, 01-06, 01-07, 01-08, 02-23, 03-08, 05-01, 05-09, 06-12, 11-04, 12-31 as int) AS is_holiday#1005]
+Input [22]: [mall_id#1, ts_hour#694, n_readings#679L, avg_iaq#681, e_ventilation#729, e_lighting#742, e_hvac#755, e_refrigeration#768, e_elevator#781, e_other#794, energy_kwh_adj#716, temp_c#809, humidity#810, precip_mm#811, wind_ms#812, cloud_pct#813, city#824, area_factor#828, local_ts#885, local_hour#907, dow#930, month#954]
+
+(36) Exchange
+Input [23]: [mall_id#1, ts_hour#694, n_readings#679L, avg_iaq#681, e_ventilation#729, e_lighting#742, e_hvac#755, e_refrigeration#768, e_elevator#781, e_other#794, energy_kwh_adj#716, temp_c#809, humidity#810, precip_mm#811, wind_ms#812, cloud_pct#813, city#824, area_factor#828, local_hour#907, dow#930, month#954, is_weekend#979, is_holiday#1005]
+Arguments: hashpartitioning(mall_id#1, 120), ENSURE_REQUIREMENTS, [plan_id=297]
+
+(37) Sort
+Input [23]: [mall_id#1, ts_hour#694, n_readings#679L, avg_iaq#681, e_ventilation#729, e_lighting#742, e_hvac#755, e_refrigeration#768, e_elevator#781, e_other#794, energy_kwh_adj#716, temp_c#809, humidity#810, precip_mm#811, wind_ms#812, cloud_pct#813, city#824, area_factor#828, local_hour#907, dow#930, month#954, is_weekend#979, is_holiday#1005]
+Arguments: [mall_id#1 ASC NULLS FIRST, ts_hour#694 ASC NULLS FIRST], false, 0
+
+(38) Window
+Input [23]: [mall_id#1, ts_hour#694, n_readings#679L, avg_iaq#681, e_ventilation#729, e_lighting#742, e_hvac#755, e_refrigeration#768, e_elevator#781, e_other#794, energy_kwh_adj#716, temp_c#809, humidity#810, precip_mm#811, wind_ms#812, cloud_pct#813, city#824, area_factor#828, local_hour#907, dow#930, month#954, is_weekend#979, is_holiday#1005]
+Arguments: [lag(energy_kwh_adj#716, -168, null) windowspecdefinition(mall_id#1, ts_hour#694 ASC NULLS FIRST, specifiedwindowframe(RowFrame, -168, -168)) AS lag_168#1032], [mall_id#1], [ts_hour#694 ASC NULLS FIRST]
+
+(39) Project
+Output [24]: [mall_id#1, city#824, ts_hour#694, energy_kwh_adj#716, n_readings#679L, avg_iaq#681, e_ventilation#729, e_lighting#742, e_hvac#755, e_refrigeration#768, e_elevator#781, e_other#794, temp_c#809, humidity#810, precip_mm#811, wind_ms#812, cloud_pct#813, local_hour#907, dow#930, month#954, is_weekend#979, is_holiday#1005, lag_168#1032, area_factor#828]
+Input [24]: [mall_id#1, ts_hour#694, n_readings#679L, avg_iaq#681, e_ventilation#729, e_lighting#742, e_hvac#755, e_refrigeration#768, e_elevator#781, e_other#794, energy_kwh_adj#716, temp_c#809, humidity#810, precip_mm#811, wind_ms#812, cloud_pct#813, city#824, area_factor#828, local_hour#907, dow#930, month#954, is_weekend#979, is_holiday#1005, lag_168#1032]
+
+(40) AdaptiveSparkPlan
+Output [24]: [mall_id#1, city#824, ts_hour#694, energy_kwh_adj#716, n_readings#679L, avg_iaq#681, e_ventilation#729, e_lighting#742, e_hvac#755, e_refrigeration#768, e_elevator#781, e_other#794, temp_c#809, humidity#810, precip_mm#811, wind_ms#812, cloud_pct#813, local_hour#907, dow#930, month#954, is_weekend#979, is_holiday#1005, lag_168#1032, area_factor#828]
+Arguments: isFinalPlan=false
+
+

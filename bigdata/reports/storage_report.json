@@ -1,0 +1,48 @@
+{
+  "raw_csv_gz": {
+    "files": 3650,
+    "size_mb": 874.3
+  },
+  "curated_parquet_zstd": {
+    "files": 121,
+    "size_mb": 557.2
+  },
+  "features_parquet": {
+    "files": 2,
+    "size_mb": 5.7
+  },
+  "clickhouse": {
+    "features_hourly": {
+      "rows": 87600,
+      "on_disk_mb": 7.7,
+      "uncompressed_mb": 12.9,
+      "ratio": 1.67,
+      "parts": 12,
+      "partitions": 12
+    },
+    "forecast": {
+      "rows": 12890,
+      "on_disk_mb": 0.2,
+      "uncompressed_mb": 0.3,
+      "ratio": 1.38,
+      "parts": 2,
+      "partitions": 2
+    },
+    "mall_hourly": {
+      "rows": 87600,
+      "on_disk_mb": 1.0,
+      "uncompressed_mb": 1.8,
+      "ratio": 1.92,
+      "parts": 12,
+      "partitions": 12
+    },
+    "sensor_readings": {
+      "rows": 104489566,
+      "on_disk_mb": 769.5,
+      "uncompressed_mb": 1986.2,
+      "ratio": 2.58,
+      "parts": 68,
+      "partitions": 12
+    }
+  }
+}

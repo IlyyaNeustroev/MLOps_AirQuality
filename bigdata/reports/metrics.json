@@ -1,0 +1,100 @@
+{
+  "split_sizes": {
+    "train": 60140,
+    "val": 12890,
+    "test": 12890
+  },
+  "features": [
+    "temp_c",
+    "humidity",
+    "precip_mm",
+    "wind_ms",
+    "cloud_pct",
+    "local_hour",
+    "dow",
+    "month",
+    "is_weekend",
+    "is_holiday",
+    "lag_168",
+    "area_factor",
+    "mall_idx"
+  ],
+  "best_model": "GBT",
+  "results": {
+    "Baseline_lag168": {
+      "train_s": 0.0,
+      "val": {
+        "rmse": 56.8672,
+        "mae": 40.8095,
+        "r2": 0.959,
+        "mape": 0.0705
+      },
+      "test": {
+        "rmse": 78.7926,
+        "mae": 55.7329,
+        "r2": 0.9424,
+        "mape": 0.0805
+      }
+    },
+    "GBT": {
+      "train_s": 25.8,
+      "val": {
+        "rmse": 22.8125,
+        "mae": 17.6954,
+        "r2": 0.9934,
+        "mape": 0.033
+      },
+      "test": {
+        "rmse": 41.7284,
+        "mae": 27.516,
+        "r2": 0.9838,
+        "mape": 0.0408
+      }
+    },
+    "RandomForest": {
+      "train_s": 24.0,
+      "val": {
+        "rmse": 41.0836,
+        "mae": 27.3053,
+        "r2": 0.9786,
+        "mape": 0.0408
+      },
+      "test": {
+        "rmse": 73.753,
+        "mae": 49.9772,
+        "r2": 0.9495,
+        "mape": 0.0662
+      }
+    },
+    "Linear": {
+      "train_s": 0.7,
+      "val": {
+        "rmse": 60.7031,
+        "mae": 50.8668,
+        "r2": 0.9533,
+        "mape": 0.1058
+      },
+      "test": {
+        "rmse": 92.2359,
+        "mae": 75.8351,
+        "r2": 0.921,
+        "mape": 0.1387
+      }
+    }
+  },
+  "feature_importances": {
+    "temp_c": 0.0959,
+    "humidity": 0.0052,
+    "precip_mm": 0.0001,
+    "wind_ms": 0.0022,
+    "cloud_pct": 0.0027,
+    "local_hour": 0.0667,
+    "dow": 0.0014,
+    "month": 0.015,
+    "is_weekend": 0.0131,
+    "is_holiday": 0.0028,
+    "lag_168": 0.7329,
+    "area_factor": 0.0334,
+    "mall_idx": 0.0288
+  }
+}
