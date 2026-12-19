@@ -1,0 +1,72 @@
+name: energy-bigdata
+
+services:
+  s3:
+    # S3-совместимое хранилище RustFS (замена MinIO: образы minio/minio удалены из реестров)
+    image: rustfs/rustfs:1.0.7
+    command: /data
+    environment:
+      RUSTFS_ACCESS_KEY: ${MINIO_USER}
+      RUSTFS_SECRET_KEY: ${MINIO_PASSWORD}
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - s3_data:/data
+
+  clickhouse:
+    image: clickhouse/clickhouse-server
+    environment:
+      CLICKHOUSE_USER: ${CH_USER}
+      CLICKHOUSE_PASSWORD: ${CH_PASSWORD}
+      CLICKHOUSE_DB: energy
+    ports:
+      - "8123:8123"
+      - "9002:9000"
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    volumes:
+      - ch_data:/var/lib/clickhouse
+
+  app:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    depends_on:
+      - s3
+      - clickhouse
+    env_file: .env
+    environment:
+      STORAGE_MODE: s3
+      MINIO_ENDPOINT: http://s3:9000
+      CH_HOST: clickhouse
+    working_dir: /work
+    command: sleep infinity
+    ports:
+      - "4040:4040"
+    volumes:
+      - .:/work
+      - ivy_cache:/root/.ivy2
+
+  grafana:
+    image: grafana/grafana
+    profiles: ["viz"]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_INSTALL_PLUGINS: grafana-clickhouse-datasource
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+
+volumes:
+  s3_data:
+  ch_data:
+  ivy_cache:
+  grafana_data:

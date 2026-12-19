@@ -1,0 +1,3 @@
+{"step": "weather", "status": "ok", "seconds": 17.0, "at": "2026-12-19T07:41:44"}
+{"step": "generator", "status": "ok", "seconds": 391.5, "at": "2026-12-19T07:48:16"}
+{"step": "etl", "status": "failed", "seconds": 483.3, "at": "2026-12-19T07:56:19"}
